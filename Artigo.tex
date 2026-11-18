@@ -3,145 +3,141 @@
 \usepackage{sbc-template}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage[english]{babel}
-\babelprovide[import=pt-BR,main]{brazilian}
+\usepackage[american]{babel}
 \usepackage{amsmath}
 \usepackage{graphicx}
 \usepackage{url}
 \graphicspath{{Figuras/}}
 
-\title{Treinamento de Decodificadores com Privacidade Diferencial
-para Comunicação Semântica de Texto\\[0.4em]
-\large\textit{Differentially Private Decoder Training for Text Semantic
-Communication: An Evaluation Across SNR Levels}}
+\title{Differentially Private Decoder Training for Text Semantic
+Communication: An Evaluation Across SNR Levels}
 
 \author{Prince Nyarko\inst{1}}
-\address{Programa de Pós-Graduação em Ciência da Computação\\
-Universidade Federal do Pará (UFPA) -- Belém, PA, Brasil
-% Inserir o e-mail institucional na versão de entrega.
+\address{Graduate Program in Computer Science\\
+Federal University of Par\'a (UFPA) -- Bel\'em, PA, Brazil
+% Add the institutional email address before submission.
 }
 
 \begin{document}
 
 \maketitle
 
-\begin{otherlanguage}{english}
 \begin{abstract}
 This practical study investigates how differentially private receiver
-fine-tuning affects text reconstruction in DeepSC as the signal-to-noise
-ratio varies. The experiment compares the initial receiver and two
-fine-tuned receivers, one trained with SGD and one with DP-SGD. All three
-use the same frozen transmitter and decode matched realizations of a
-Gaussian noise channel. Reconstruction quality is measured with corpus
-chrF++ and sentence embedding cosine similarity. The privacy analysis applies to receiver fine-tuning under a sentence-level adjacency
-relation and depends on the provenance of the initial assets.
+fine-tuning affects text reconstruction in DeepSC across
+signal-to-noise ratios. The experiment compares the initial receiver
+and two fine-tuned receivers, one trained with SGD and one with DP-SGD.
+All three use the same frozen transmitter and decode signals corrupted
+by matched Gaussian noise. Reconstruction quality is measured with
+corpus chrF++ and cosine similarity between sentence embeddings. The
+privacy analysis covers receiver fine-tuning at the sentence level
+and depends on how the initial model and tokenizer were obtained.
 \end{abstract}
 \keywords{Semantic communication, differential privacy, DP-SGD, DeepSC.}
-\end{otherlanguage}
 
-\begin{resumo}
-Este estudo prático investiga como o ajuste fino do receptor com
-privacidade diferencial afeta a reconstrução de texto em DeepSC sob
-diferentes relações sinal-ruído. O experimento compara o receptor inicial
-com dois receptores ajustados, um com SGD e outro com DP-SGD. As três
-variantes usam o mesmo transmissor congelado e decodificam as mesmas
-realizações de um canal com ruído gaussiano. A avaliação usa chrF++ no
-corpus e similaridade de cosseno entre embeddings de frases. A análise de privacidade se aplica ao ajuste fino do receptor, considerando
-adjacência no nível da frase e a procedência dos artefatos iniciais.
-\end{resumo}
-\keywords[Palavras-chave]{Comunicação semântica, privacidade diferencial,
-DP-SGD.}
+\section{Introduction}
 
-\section{Introdução}
+In DeepSC, a neural transmitter encodes a text message for
+transmission, and a neural receiver reconstructs the sequence
+from the received signal \cite{xie2021deepsc}. If the receiver
+is fine-tuned on sensitive sentences, releasing its weights raises
+a privacy question about the records used in that
+fine-tuning.\footnote{Generative AI tool used to prepare and
+revise this draft: OpenAI Codex in ChatGPT. Prompts:
+“preper the [DP-SGD-article](\url{https://github.com/prinako/DP-SGD-article})
+so the we can start it” and “the article need to be in en-us”.}
 
-Sistemas de comunicação semântica aprendem representações que ajudam a
-preservar o conteúdo de uma mensagem durante a transmissão. No DeepSC,
-um transmissor neural codifica o texto para envio pelo canal e um
-receptor neural reconstrói a sequência a partir do sinal
-recebido \cite{xie2021deepsc}. Se o receptor for ajustado com frases
-sensíveis, a disponibilização de seus pesos levanta uma questão de
-privacidade sobre os dados usados nesse ajuste.
+Differentially private stochastic gradient descent (DP-SGD) limits the
+influence of each training record and adds Gaussian noise during
+optimization \cite{abadi2016deep}. In a communication system, the effect
+of DP-SGD on reconstruction quality may vary with the signal-to-noise
+ratio (SNR). This study asks how much reconstruction quality changes
+when the receiver is fine-tuned with DP-SGD and how the difference
+from standard stochastic gradient descent (SGD) varies across
+the evaluated SNR levels.
 
-O DP-SGD limita a influência de cada registro sobre o gradiente e
-adiciona ruído gaussiano durante a atualização dos pesos
-\cite{abadi2016deep}. Em um sistema de comunicação, o efeito desse
-mecanismo sobre a qualidade da reconstrução pode variar com a relação
-sinal-ruído (SNR). Este estudo pergunta quanto a qualidade muda ao usar
-DP-SGD no lugar de SGD no ajuste do receptor e como essa diferença se
-comporta ao longo dos níveis de SNR avaliados.
+\section{Theoretical Background}
 
-\section{Trabalhos relacionados}
+The original DeepSC study tested text reconstruction under several
+channel conditions \cite{xie2021deepsc}. Here, SNR controls the
+strength of the noise added to the transmitted signal.
 
-A avaliação original do DeepSC inclui a reconstrução de texto sob
-diferentes condições de canal \cite{xie2021deepsc}. O DP-SGD foi
-introduzido para treinar redes neurais com privacidade diferencial
-\cite{abadi2016deep}. Neste estudo, o DP-SGD é aplicado ao ajuste
-do receptor do DeepSC. A comparação usa as mesmas realizações de ruído
-para cada receptor, de modo que as diferenças observadas em cada
-realização reflitam as diferenças entre os receptores.
+Differential privacy bounds how much the distribution of a mechanism's
+output can change when one protected record is added or removed.
+DP-SGD clips individual gradients before aggregation and adds Gaussian
+noise to the sum \cite{abadi2016deep}. R\'enyi differential privacy
+provides a way to account for repeated applications of the
+mechanism \cite{mironov2017rdp}. The privacy accounting in this study
+applies to the release of the fine-tuned receiver.
 
-\section{Metodologia}
+\section{Implementation}
 
-\subsection{Receptores comparados}
+\subsection{Receiver fine-tuning}
 
-O transmissor DeepSC permanece congelado. Os dois braços de treinamento
-partem dos mesmos pesos iniciais e ajustam o decodificador de canal, o
-decodificador semântico e a projeção sobre o vocabulário. Ambos usam
-amostragem de Poisson, entropia cruzada calculada por frase e a mesma
-taxa de aprendizagem e quantidade programada de atualizações. O
-receptor inicial fornece uma referência para medir o efeito do ajuste
-fino.
+The experiment \cite{nyarko2026dpsgd} reuses the DeepSC architecture
+from a pinned pecSC checkout \cite{nyarko2026pecsc}. The adaptation
+adds receiver-only
+fine-tuning with SGD and DP-SGD, per-sentence normalization of
+channel symbols, and evaluation with matched channel noise.
 
-\subsection{Canal e avaliação}
+The DeepSC transmitter remains frozen. Both fine-tuning runs start
+with the same receiver weights and update the channel decoder, the
+semantic decoder, and the vocabulary projection. Both use Poisson
+sampling, cross-entropy averaged over the tokens of each sentence,
+and the same learning rate and scheduled number of training steps.
+The initial receiver provides a reference for measuring the effect
+of fine-tuning.
 
-O protocolo inicial usa ruído branco gaussiano aditivo (AWGN), com
-treinamento a 8~dB e avaliação a 2, 8 e 14~dB. Os símbolos válidos de
-cada frase são normalizados para energia média unitária antes da adição
-de ruído. Em cada combinação de SNR e semente de canal, os três
-receptores recebem o mesmo sinal ruidoso e reconstroem as frases com
-decodificação gulosa. O conjunto de avaliação é separado dos registros
-protegidos usados para treino.
+\subsection{Channel and evaluation}
 
-O chrF++ no corpus mede a sobreposição de n-gramas de caracteres e de
-palavras \cite{popovic2017chrf}. A média da similaridade de cosseno entre
-os embeddings da hipótese e da referência complementa essa medida
-\cite{reimers2019sentencebert}. Para cada SNR e métrica, a análise
-compara os receptores por meio da média dos escores e da diferença
-pareada DP-SGD menos SGD, calculada dentro de cada realização do canal.
+The pilot protocol uses additive white Gaussian noise (AWGN), with
+a training SNR of 8~dB and evaluation SNRs of 2, 8, and 14~dB.
+Before adding noise, the protocol normalizes the valid channel
+symbols of each sentence to unit mean energy. At each SNR and
+for each channel seed, the three receivers decode the same noisy
+signals using greedy decoding. The evaluation split is disjoint
+from the protected training records.
 
-\subsection{Escopo da privacidade}
+Corpus chrF++ measures character and word n-gram overlap
+\cite{popovic2017chrf}. The mean cosine similarity between the
+embeddings of reconstructed and reference sentences complements
+this measure \cite{reimers2019sentencebert}. At each SNR, the analysis
+reports the mean score for each receiver and the mean paired difference
+between DP-SGD and SGD. Each difference is computed within a shared
+channel trial.
 
-A implementação usa Opacus \cite{yousefpour2021opacus}. No DP-SGD,
-cada gradiente por frase tem a norma \(L_2\) limitada antes da
-agregação, e a soma recebe ruído gaussiano. O custo das
-atualizações é acumulado via privacidade diferencial de Rényi
-\cite{mironov2017rdp} para obter \((\varepsilon,\delta)\). A
-adição ou remoção de uma frase em uma posição define a adjacência.
-O total de \(N\) posições públicas e o esquema de amostragem
-permanecem fixos.
+\subsection{Scope of the privacy guarantee}
 
-A garantia para o receptor ajustado pressupõe que o transmissor, os pesos
-iniciais, o tokenizador e os hiperparâmetros tenham sido definidos
-independentemente das frases protegidas. A abrangência da garantia
-depende da documentação dessa procedência. A SNR determina a condição
-de transmissão usada para medir a qualidade. O orçamento de privacidade
-é calculado para o treinamento do receptor.
+The implementation uses Opacus \cite{yousefpour2021opacus} to
+clip each sentence gradient to a fixed \(L_2\) norm bound and add
+Gaussian noise to the aggregate. The R\'enyi privacy accountant
+tracks the cost of the updates and reports \((\varepsilon,\delta)\).
+Under the adjacency relation, adding or removing one sentence
+changes one slot in a public roster of \(N\) training slots.
+The slot count and sampling schedule are fixed.
 
-\section{Resultados e discussão}
+The guarantee for the released receiver assumes that the
+transmitter, initial receiver, tokenizer, and hyperparameters are
+chosen independently of the protected sentences. The provenance of
+these assets determines whether the budget can characterize the
+released receiver. Channel noise is part of the reconstruction
+experiment, and the privacy budget is calculated from the
+fine-tuning mechanism.
 
-\textit{Resultados do piloto pendentes.}
+\section{Experimental Results}
 
-% Registrar divisão dos dados, hashes e procedência dos artefatos iniciais.
-% Extrair de run.json as configurações realizadas e os valores de epsilon e delta.
-% Extrair de summary.csv as médias e diferenças pareadas por SNR.
-% Usar trials.csv para descrever a variação entre realizações do canal.
-% Identificar a revisão do modelo de embeddings e a assinatura do chrF++.
-% Com uma única execução por braço, interpretar a variação apenas entre
-% realizações do canal. Para medir variação do treino, repetir o ajuste.
+\textit{Pilot measurements are pending.}
 
-\section{Conclusão}
+% Record the data splits and the provenance and hashes of the initial assets.
+% Use run.json for the actual training settings and privacy budget.
+% Use metrics.json for the chrF++ signature and embedding model revision.
+% Use summary.csv for the per-SNR means and paired differences.
+% Use trials.csv to describe variation across matched channel realizations.
+% Replicate training to estimate variation across independent training runs.
 
-\textit{A preencher após a análise dos resultados do piloto.}
+\section{Conclusion}
+
+\textit{To be completed after the pilot measurements are analyzed.}
 
 \bibliographystyle{sbc}
 \bibliography{Referencias/referencias}
