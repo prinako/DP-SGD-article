@@ -1,208 +1,147 @@
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% How to use writeLaTeX: 
-%
-% You edit the source code here on the left, and the preview on the
-% right shows you the result within a few seconds.
-%
-% Bookmark this page and share the URL with your co-authors. They can
-% edit at the same time!
-%
-% You can upload figures, bibliographies, custom classes and
-% styles using the files menu.
-%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
 \documentclass[12pt]{article}
 
 \usepackage{sbc-template}
-
-\usepackage{graphicx,url}
-
-\usepackage[brazilian]{babel}   
-\usepackage[T1]{fontenc} % Codificação para fontes com suporte a caracteres acentuados
-\usepackage[utf8]{inputenc} % Codificação UTF-8 (necessário apenas para pdflatex)
-\usepackage{multicol}
-\usepackage{multirow}
-\usepackage{graphicx,url}
-\usepackage{amsmath,amssymb,amsfonts}
-\usepackage{algorithmic}
-\usepackage{textcomp}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\babelprovide[import=pt-BR,main]{brazilian}
+\usepackage{amsmath}
+\usepackage{graphicx}
 \usepackage{url}
-\usepackage{enumerate}
-\usepackage{multirow}
-\usepackage{soul}
-\usepackage{verbatim}
-\usepackage[table,xcdraw]{xcolor}
-\usepackage[shortlabels]{enumitem}
-\usepackage{scalefnt} % pacote para diminuir fonte das tabelas
-\usepackage{comment} % pacote de comentarios
-\usepackage{lscape}
-\usepackage{fancyhdr}
-\usepackage{sbgames}
-\usepackage[super]{nth}
+\graphicspath{{Figuras/}}
 
-%previne hifenização
-\tolerance=1
-\emergencystretch=\maxdimen
-\hyphenpenalty=10000
-\hbadness=10000
+\title{Treinamento de Decodificadores com Privacidade Diferencial
+para Comunicação Semântica de Texto\\[0.4em]
+\large\textit{Differentially Private Decoder Training for Text Semantic
+Communication: An Evaluation Across SNR Levels}}
 
-\sloppy
-
-\input{sbgames_info}
-
-\title{Título em português \\
-\medskip
-\small{
-    \textit{Title: Título em inglês}
-}
+\author{Prince Nyarko\inst{1}}
+\address{Programa de Pós-Graduação em Ciência da Computação\\
+Universidade Federal do Pará (UFPA) -- Belém, PA, Brasil
+% Inserir o e-mail institucional na versão de entrega.
 }
 
-\author{Nome Sobrenome\inst{1}, Nome Sobrenome\inst{2}, Nome Sobrenome\inst{1}, Nome Sobrenome\inst{3} }
-
-\address{Instituto de Informática -- Universidade Federal Imaginária
-  (UFI)\\
-  Caixa Postal 99.999 -- 99.999-999 -- Cidade  -- DF -- Brasil
-\nextinstitute
-  Department of Computing Computação -- University of Somewhere\\
-  Durham, U.K.
-\nextinstitute
-  Departamento de Sistemas e Computação\\
-  Universidade Regional de Algum Lugar (UFAL) -- Blumenau, SC -- Brasil
-  \email{\{author,author\}@inf.ufi.br, sobrenome@somewhere.ac.uk,
-  nome@inf.ufal.br}
-}
-
-
-\begin{document} 
+\begin{document}
 
 \maketitle
 
-\thispagestyle{plain}
-
+\begin{otherlanguage}{english}
 \begin{abstract}
-\textbf{Introduction}: A good abstract, in addition to succinctly informing the content of a scientific article, serves to attract attention to the work. However, in recent years, many articles submitted to SBGames do not present any type of standardization of abstracts, which also hinders the review process.
-\textbf{Objective:} Therefore, this year we will adopt a MANDATORY STRUCTURED ABSTRACT as a way to organize the work.
-\textbf{Methodology or Steps}: The organization of this structured abstract follows an adaptation of ABNT 6028:2021, which deals with standards for the presentation of abstracts.
-\textbf{Results:} Thus, it is expected that there will be an improvement in the presentation of abstracts and, consequently, in the quality of the articles. ATTENTION: In short papers, it should be changed to "Expected Results", since they mostly present research intentions and/or partial results.
+This practical study investigates how differentially private receiver
+fine-tuning affects text reconstruction in DeepSC as the signal-to-noise
+ratio varies. The experiment compares the initial receiver and two
+fine-tuned receivers, one trained with SGD and one with DP-SGD. All three
+use the same frozen transmitter and decode matched realizations of a
+Gaussian noise channel. Reconstruction quality is measured with corpus
+chrF++ and sentence embedding cosine similarity. The privacy analysis applies to receiver fine-tuning under a sentence-level adjacency
+relation and depends on the provenance of the initial assets.
 \end{abstract}
+\keywords{Semantic communication, differential privacy, DP-SGD, DeepSC.}
+\end{otherlanguage}
 
-\keywords{Word 1, Word 2, Word 3, Word 4, Word 5.}
-     
-\begin{resumo} 
-  \textbf{Introdução:} Um bom resumo, além de informar sucintamente o conteúdo de um artigo científico, serve para atrair a atenção para o trabalho. Contudo, nos últimos anos, muitos artigos submetidos ao SBGames, não apresentam nenhum tipo de padronização dos resumos, o que, também dificulta o processo de revisão. 
-  \textbf{Objetivo:} Portanto, neste ano adotaremos o RESUMO ESTRUTURADO OBRIGATÓRIO, como forma de organizar os trabalho. 
-  \textbf{Metodologia ou Etapas}: A organização deste resumo estruturado segue uma adaptação da ABNT 6028:2021, que versa sobre normas para apresentação de resumos.
-  \textbf{Resultados:} Assim espera-se que haja uma melhora na apresentação dos resumos e, consequentemente, na qualidade dos artigos. ATENÇÃO: Em trabalhos curtos, deve-se trocar para ``Resultados Esperados'', uma vez que eles apresentam na maioria das vezes, intenções de pesquisa e/ou resultados parciais.
+\begin{resumo}
+Este estudo prático investiga como o ajuste fino do receptor com
+privacidade diferencial afeta a reconstrução de texto em DeepSC sob
+diferentes relações sinal-ruído. O experimento compara o receptor inicial
+com dois receptores ajustados, um com SGD e outro com DP-SGD. As três
+variantes usam o mesmo transmissor congelado e decodificam as mesmas
+realizações de um canal com ruído gaussiano. A avaliação usa chrF++ no
+corpus e similaridade de cosseno entre embeddings de frases. A análise de privacidade se aplica ao ajuste fino do receptor, considerando
+adjacência no nível da frase e a procedência dos artefatos iniciais.
 \end{resumo}
+\keywords[Palavras-chave]{Comunicação semântica, privacidade diferencial,
+DP-SGD.}
 
-\palavraschave{Palavra 1, Palavra 2, Palavra 3, Palavra 4, Palavra 5.}
+\section{Introdução}
 
-\section{General Information}
+Sistemas de comunicação semântica aprendem representações que ajudam a
+preservar o conteúdo de uma mensagem durante a transmissão. No DeepSC,
+um transmissor neural codifica o texto para envio pelo canal e um
+receptor neural reconstrói a sequência a partir do sinal
+recebido \cite{xie2021deepsc}. Se o receptor for ajustado com frases
+sensíveis, a disponibilização de seus pesos levanta uma questão de
+privacidade sobre os dados usados nesse ajuste.
 
-All full papers and posters (short papers) submitted to some SBC conference,
-including any supporting documents, should be written in English or in
-Portuguese. The format paper should be A4 with single column, 3.5 cm for upper
-margin, 2.5 cm for bottom margin and 3.0 cm for lateral margins, without
-headers or footers. The main font must be Times, 12 point nominal size, with 6
-points of space before each paragraph. Page numbers must be suppressed.
+O DP-SGD limita a influência de cada registro sobre o gradiente e
+adiciona ruído gaussiano durante a atualização dos pesos
+\cite{abadi2016deep}. Em um sistema de comunicação, o efeito desse
+mecanismo sobre a qualidade da reconstrução pode variar com a relação
+sinal-ruído (SNR). Este estudo pergunta quanto a qualidade muda ao usar
+DP-SGD no lugar de SGD no ajuste do receptor e como essa diferença se
+comporta ao longo dos níveis de SNR avaliados.
 
-Full papers must respect the page limits defined by the conference.
-Conferences that publish just abstracts ask for \textbf{one}-page texts.
+\section{Trabalhos relacionados}
 
-\section{First Page} \label{sec:firstpage}
+A avaliação original do DeepSC inclui a reconstrução de texto sob
+diferentes condições de canal \cite{xie2021deepsc}. O DP-SGD foi
+introduzido para treinar redes neurais com privacidade diferencial
+\cite{abadi2016deep}. Neste estudo, o DP-SGD é aplicado ao ajuste
+do receptor do DeepSC. A comparação usa as mesmas realizações de ruído
+para cada receptor, de modo que as diferenças observadas em cada
+realização reflitam as diferenças entre os receptores.
 
-The first page must display the paper title, the name and address of the
-authors, the abstract in English and ``resumo'' in Portuguese (``resumos'' are
-required only for papers written in Portuguese). The title must be centered
-over the whole page, in 16 point boldface font and with 12 points of space
-before itself. Author names must be centered in 12 point font, bold, all of
-them disposed in the same line, separated by commas and with 12 points of
-space after the title. Addresses must be centered in 12 point font, also with
-12 points of space after the authors' names. E-mail addresses should be
-written using font Courier New, 10 point nominal size, with 6 points of space
-before and 6 points of space after.
+\section{Metodologia}
 
-The abstract and ``resumo'' (if is the case) must be in 12 point Times font,
-indented 0.8cm on both sides. The word \textbf{Abstract} and \textbf{Resumo},
-should be written in boldface and must precede the text.
+\subsection{Receptores comparados}
 
-\section{CD-ROMs and Printed Proceedings}
+O transmissor DeepSC permanece congelado. Os dois braços de treinamento
+partem dos mesmos pesos iniciais e ajustam o decodificador de canal, o
+decodificador semântico e a projeção sobre o vocabulário. Ambos usam
+amostragem de Poisson, entropia cruzada calculada por frase e a mesma
+taxa de aprendizagem e quantidade programada de atualizações. O
+receptor inicial fornece uma referência para medir o efeito do ajuste
+fino.
 
-In some conferences, the papers are published on CD-ROM while only the
-abstract is published in the printed Proceedings. In this case, authors are
-invited to prepare two final versions of the paper. One, complete, to be
-published on the CD and the other, containing only the first page, with
-abstract and ``resumo'' (for papers in Portuguese).
+\subsection{Canal e avaliação}
 
-\section{Sections and Paragraphs}
+O protocolo inicial usa ruído branco gaussiano aditivo (AWGN), com
+treinamento a 8~dB e avaliação a 2, 8 e 14~dB. Os símbolos válidos de
+cada frase são normalizados para energia média unitária antes da adição
+de ruído. Em cada combinação de SNR e semente de canal, os três
+receptores recebem o mesmo sinal ruidoso e reconstroem as frases com
+decodificação gulosa. O conjunto de avaliação é separado dos registros
+protegidos usados para treino.
 
-Section titles must be in boldface, 13pt, flush left. There should be an extra
-12 pt of space before each title. Section numbering is optional. The first
-paragraph of each section should not be indented, while the first lines of
-subsequent paragraphs should be indented by 1.27 cm.
+O chrF++ no corpus mede a sobreposição de n-gramas de caracteres e de
+palavras \cite{popovic2017chrf}. A média da similaridade de cosseno entre
+os embeddings da hipótese e da referência complementa essa medida
+\cite{reimers2019sentencebert}. Para cada SNR e métrica, a análise
+compara os receptores por meio da média dos escores e da diferença
+pareada DP-SGD menos SGD, calculada dentro de cada realização do canal.
 
-\subsection{Subsections}
+\subsection{Escopo da privacidade}
 
-The subsection titles must be in boldface, 12pt, flush left.
+A implementação usa Opacus \cite{yousefpour2021opacus}. No DP-SGD,
+cada gradiente por frase tem a norma \(L_2\) limitada antes da
+agregação, e a soma recebe ruído gaussiano. O custo das
+atualizações é acumulado via privacidade diferencial de Rényi
+\cite{mironov2017rdp} para obter \((\varepsilon,\delta)\). A
+adição ou remoção de uma frase em uma posição define a adjacência.
+O total de \(N\) posições públicas e o esquema de amostragem
+permanecem fixos.
 
-\section{Figures and Captions}\label{sec:figs}
+A garantia para o receptor ajustado pressupõe que o transmissor, os pesos
+iniciais, o tokenizador e os hiperparâmetros tenham sido definidos
+independentemente das frases protegidas. A abrangência da garantia
+depende da documentação dessa procedência. A SNR determina a condição
+de transmissão usada para medir a qualidade. O orçamento de privacidade
+é calculado para o treinamento do receptor.
 
+\section{Resultados e discussão}
 
-Figure and table captions should be centered if less than one line
-(Figure~\ref{fig:exampleFig1}), otherwise justified and indented by 0.8cm on
-both margins, as shown in Figure~\ref{fig:exampleFig2}. The caption font must
-be Helvetica, 10 point, boldface, with 6 points of space before and after each
-caption.
+\textit{Resultados do piloto pendentes.}
 
-\begin{figure}[ht]
-\centering
-\includegraphics[width=.5\textwidth]{Figuras/fig1.jpg}
-\caption{A typical figure}
-\label{fig:exampleFig1}
-\end{figure}
+% Registrar divisão dos dados, hashes e procedência dos artefatos iniciais.
+% Extrair de run.json as configurações realizadas e os valores de epsilon e delta.
+% Extrair de summary.csv as médias e diferenças pareadas por SNR.
+% Usar trials.csv para descrever a variação entre realizações do canal.
+% Identificar a revisão do modelo de embeddings e a assinatura do chrF++.
+% Com uma única execução por braço, interpretar a variação apenas entre
+% realizações do canal. Para medir variação do treino, repetir o ajuste.
 
-\begin{figure}[ht]
-\centering
-\includegraphics[width=.3\textwidth]{Figuras/fig2.jpg}
-\caption{This figure is an example of a figure caption taking more than one
-  line and justified considering margins mentioned in Section~\ref{sec:figs}.}
-\label{fig:exampleFig2}
-\end{figure}
+\section{Conclusão}
 
-In tables, try to avoid the use of colored or shaded backgrounds, and avoid
-thick, doubled, or unnecessary framing lines. When reporting empirical data,
-do not use more decimal digits than warranted by their precision and
-reproducibility. Table caption must be placed before the table (see Table 1)
-and the font used must also be Helvetica, 10 point, boldface, with 6 points of
-space before and after each caption.
-
-\begin{table}[ht]
-\centering
-\caption{Variables to be considered on the evaluation of interaction
-  techniques}
-\label{tab:exTable1}
-\includegraphics[width=.7\textwidth]{Tabelas/table.jpg}
-\end{table}
-
-\section{Images}
-
-All images and illustrations should be in black-and-white, or gray tones,
-excepting for the papers that will be electronically available (on CD-ROMs,
-internet, etc.). The image resolution on paper should be about 600 dpi for
-black-and-white images, and 150-300 dpi for grayscale images.  Do not include
-images with excessive resolution, as they may take hours to print, without any
-visible difference in the result. 
-
-\section{References}
-
-Bibliographic references must be unambiguous and uniform.  We recommend giving
-the author names references in brackets, e.g. \cite{knuth:84},
-\cite{boulic:91}, and \cite{smith:99}.
-
-The references must be listed using 12 point font size, with 6 points of space
-before each reference. The first line of each reference should not be
-indented, while the subsequent should be indented by 0.5 cm.
+\textit{A preencher após a análise dos resultados do piloto.}
 
 \bibliographystyle{sbc}
 \bibliography{Referencias/referencias}
