@@ -23,15 +23,17 @@ Federal University of Par\'a (UFPA) -- Bel\'em, PA, Brazil
 \maketitle
 
 \begin{abstract}
-This practical study investigates how differentially private receiver
-fine-tuning affects text reconstruction in DeepSC across
-signal-to-noise ratios. The experiment compares the initial receiver
-and two fine-tuned receivers, one trained with SGD and one with DP-SGD.
-All three use the same frozen transmitter and decode signals corrupted
-by matched Gaussian noise. Reconstruction quality is measured with
-corpus chrF++ and cosine similarity between sentence embeddings. The
-privacy analysis covers receiver fine-tuning at the sentence level
-and depends on how the initial model and tokenizer were obtained.
+Fine-tuning a text receiver on sensitive sentences raises privacy
+concerns when its weights are released. This study examines how
+differentially private stochastic gradient descent (DP-SGD) affects
+reconstruction in DeepSC across signal-to-noise ratios. The
+experiment compares the initial receiver with receivers fine-tuned
+using standard stochastic gradient descent (SGD) and DP-SGD. All
+three use the same frozen transmitter and receive the same noisy
+signal in each channel trial. Reconstruction quality is measured
+with corpus chrF++ and cosine similarity between sentence embeddings.
+The privacy analysis covers sentence-level receiver fine-tuning and
+depends on how the initial model and tokenizer were obtained.
 \end{abstract}
 \keywords{Semantic communication, differential privacy, DP-SGD, DeepSC.}
 
@@ -45,7 +47,8 @@ a privacy question about the records used in that
 fine-tuning.\footnote{Generative AI tool used to prepare and
 revise this draft: OpenAI Codex in ChatGPT. Prompts:
 “preper the [DP-SGD-article](\url{https://github.com/prinako/DP-SGD-article})
-so the we can start it” and “the article need to be in en-us”.}
+so the we can start it,” “the article need to be in en-us,” and
+“let adapat ieee skills from skills.sh for this article.”}
 
 Differentially private stochastic gradient descent (DP-SGD) limits the
 influence of each training record and adds Gaussian noise during
