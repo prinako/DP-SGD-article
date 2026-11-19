@@ -23,17 +23,16 @@ Federal University of Par\'a (UFPA) -- Bel\'em, PA, Brazil
 \maketitle
 
 \begin{abstract}
-Fine-tuning a text receiver on sensitive sentences raises privacy
-concerns when its weights are released. This study examines how
-differentially private stochastic gradient descent (DP-SGD) affects
-reconstruction in DeepSC across signal-to-noise ratios. The
-experiment compares the initial receiver with receivers fine-tuned
-using standard stochastic gradient descent (SGD) and DP-SGD. All
-three use the same frozen transmitter and receive the same noisy
-signal in each channel trial. Reconstruction quality is measured
-with corpus chrF++ and cosine similarity between sentence embeddings.
-The privacy analysis covers sentence-level receiver fine-tuning and
-depends on how the initial model and tokenizer were obtained.
+This study examines whether differentially private stochastic
+gradient descent (DP-SGD) changes how well a DeepSC receiver
+reconstructs text across signal-to-noise ratios. The pilot protocol
+compares the initial receiver with two fine-tuned receivers, one
+trained using standard stochastic gradient descent (SGD) and one
+using DP-SGD. The three receivers share a frozen transmitter and
+decode the same noisy signals in each trial. The planned evaluation
+uses corpus chrF++ and cosine similarity between sentence embeddings.
+The privacy analysis concerns individual training sentences and
+depends on the provenance of the initial model and tokenizer.
 \end{abstract}
 \keywords{Semantic communication, differential privacy, DP-SGD, DeepSC.}
 
@@ -42,22 +41,21 @@ depends on how the initial model and tokenizer were obtained.
 In DeepSC, a neural transmitter encodes a text message for
 transmission, and a neural receiver reconstructs the sequence
 from the received signal \cite{xie2021deepsc}. If the receiver
-is fine-tuned on sensitive sentences, releasing its weights raises
-a privacy question about the records used in that
-fine-tuning.\footnote{Generative AI tool used to prepare and
+is fine-tuned on sensitive sentences, releasing its weights can expose
+information about those training records.\footnote{Generative AI tool used to prepare and
 revise this draft: OpenAI Codex in ChatGPT. Prompts:
 “preper the [DP-SGD-article](\url{https://github.com/prinako/DP-SGD-article})
 so the we can start it,” “the article need to be in en-us,” and
-“let adapat ieee skills from skills.sh for this article.”}
+“let adapat ieee skills from skills.sh for this article,” and
+“let check the article to follow the skills rules.”}
 
 Differentially private stochastic gradient descent (DP-SGD) limits the
 influence of each training record and adds Gaussian noise during
-optimization \cite{abadi2016deep}. In a communication system, the effect
-of DP-SGD on reconstruction quality may vary with the signal-to-noise
-ratio (SNR). This study asks how much reconstruction quality changes
-when the receiver is fine-tuned with DP-SGD and how the difference
-from standard stochastic gradient descent (SGD) varies across
-the evaluated SNR levels.
+optimization \cite{abadi2016deep}. The receiver also has to reconstruct
+text from a signal corrupted by channel noise. At each signal-to-noise
+ratio (SNR), this study compares the reconstruction scores of receivers
+fine-tuned with DP-SGD and standard stochastic gradient descent (SGD).
+The comparison asks whether the score gap varies with SNR.
 
 \section{Theoretical Background}
 
@@ -79,35 +77,38 @@ applies to the release of the fine-tuned receiver.
 
 The experiment \cite{nyarko2026dpsgd} reuses the DeepSC architecture
 from a pinned pecSC checkout \cite{nyarko2026pecsc}. The adaptation
-adds receiver-only
-fine-tuning with SGD and DP-SGD, per-sentence normalization of
-channel symbols, and evaluation with matched channel noise.
+adds receiver-only fine-tuning with SGD and DP-SGD, normalizes
+channel symbols per sentence, and shares each noisy evaluation
+signal across the three receivers.
 
 The DeepSC transmitter remains frozen. Both fine-tuning runs start
 with the same receiver weights and update the channel decoder, the
 semantic decoder, and the vocabulary projection. Both use Poisson
-sampling, cross-entropy averaged over the tokens of each sentence,
-and the same learning rate and scheduled number of training steps.
-The initial receiver provides a reference for measuring the effect
-of fine-tuning.
+sampling, cross-entropy averaged over the nonpadding target tokens of
+each sentence, and the same learning rate and scheduled number of
+training steps. The initial receiver provides a reference for both
+fine-tuning runs. The training runs use separate random draws.
 
 \subsection{Channel and evaluation}
 
 The pilot protocol uses additive white Gaussian noise (AWGN), with
 a training SNR of 8~dB and evaluation SNRs of 2, 8, and 14~dB.
-Before adding noise, the protocol normalizes the valid channel
-symbols of each sentence to unit mean energy. At each SNR and
-for each channel seed, the three receivers decode the same noisy
-signals using greedy decoding. The evaluation split is disjoint
-from the protected training records.
+Before adding noise, the transmitter scales the nonpadding channel
+symbols of each sentence to unit mean energy. At each evaluation SNR,
+a channel seed determines the noisy signals that all three receivers
+decode greedily. The data loader checks for shared encoded sentences
+between the training and evaluation splits.
 
 Corpus chrF++ measures character and word n-gram overlap
 \cite{popovic2017chrf}. The mean cosine similarity between the
 embeddings of reconstructed and reference sentences complements
 this measure \cite{reimers2019sentencebert}. At each SNR, the analysis
-reports the mean score for each receiver and the mean paired difference
-between DP-SGD and SGD. Each difference is computed within a shared
-channel trial.
+will report the mean score for each receiver and the mean paired
+difference between DP-SGD and SGD. Each difference compares scores
+from the same channel trial. With a single training run per arm,
+variation across these trials reflects channel noise for fixed receiver
+weights. Estimating training variability requires independent
+fine-tuning runs.
 
 \subsection{Scope of the privacy guarantee}
 
@@ -121,11 +122,12 @@ The slot count and sampling schedule are fixed.
 
 The guarantee for the released receiver assumes that the
 transmitter, initial receiver, tokenizer, and hyperparameters are
-chosen independently of the protected sentences. The provenance of
-these assets determines whether the budget can characterize the
-released receiver. Channel noise is part of the reconstruction
-experiment, and the privacy budget is calculated from the
-fine-tuning mechanism.
+chosen independently of the protected sentences. The reported budget
+covers the fine-tuning updates with those inputs held fixed. A
+guarantee for the released receiver must also account for any use of
+protected sentences in preparing the initial assets or choosing
+hyperparameters. The AWGN model governs text transmission and
+reconstruction.
 
 \section{Experimental Results}
 
