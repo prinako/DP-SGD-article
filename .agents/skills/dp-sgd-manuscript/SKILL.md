@@ -1,6 +1,6 @@
 ---
 name: dp-sgd-manuscript
-description: Draft, revise, or review the DP-SGD DeepSC article in U.S. English using IEEE editorial guidance and the UFPA practical-study requirements. Use for Artigo.tex, BibTeX, methods and privacy claims, pilot results, figures, tables, and LaTeX build checks.
+description: Draft, revise, or review the DP-SGD DeepSC article in U.S. English using IEEE editorial guidance and the UFPA practical-study requirements. Use for Artigo.tex, BibTeX, methods and privacy claims, pilot results, figures, tables, natural academic prose, author-voice editing, and LaTeX build checks.
 ---
 
 # DP-SGD Manuscript
@@ -10,6 +10,13 @@ description: Draft, revise, or review the DP-SGD DeepSC article in U.S. English 
 - Read the relevant part of Artigo.tex. Check Referencias/referencias.bib for literature and the experiment repository at the reported commit for implementation facts. Follow the course brief for the submission.
 - Keep the SBC template and author–year bibliography. The individual PPGCC submission requires an English abstract, at least six pages, and sections for the introduction, theoretical background, implementation, experimental results, conclusion, and references. Cite reused software and describe the changes. Record generative AI tools and the prompts used in the manuscript footnote.
 - Use U.S. English. Define abbreviations at first use in the abstract and again in the main text. Use a space between a value and its unit in LaTeX, as in 8~dB. Keep notation, metric names, and reference labels consistent.
+
+## Edit for a natural academic voice
+
+- Start with the author’s own prose or an author-approved writing sample when available. Use it to match tone, sentence rhythm, and level of detail. Work one section at a time and keep sentences that already read clearly.
+- Name the actor, method, or observation directly. Replace generic openings, inflated verbs, and stock transitions with the specific question, design choice, or result that matters. Prefer stable technical terms over synonym swaps.
+- For the introduction, lead each paragraph toward the study question. In methods, make it clear what was held constant and what changed. In results, identify the receiver, metric, and SNR before interpreting a difference. Keep claims tied to the experiment’s scope.
+- Compare the edit with the source. Preserve numbers and units, model labels, equations, citation and cross-reference keys, and the association between each citation and its claim. Check that the comparison direction, uncertainty, privacy assumptions, and limitations still mean the same thing. Flag factual ambiguities for the author.
 
 ## Match the evidence to the section
 
@@ -28,6 +35,9 @@ description: Draft, revise, or review the DP-SGD DeepSC article in U.S. English 
 
 ## Sources for the workflow
 
+- [academic-humanizer on skills.sh](https://www.skills.sh/aiscientists-dev/academic-humanizer/academic-humanizer) informed the author-voice and prose edits.
+- [sci-ssci-polishing on skills.sh](https://www.skills.sh/yila-ai/awesome-research-skills/sci-ssci-polishing) informed the comparison of the original and edited claims.
+- [paper-writing-studio on skills.sh](https://www.skills.sh/bahayonghang/academic-writing-skills/paper-writing-studio) informed the section-specific review and preservation of LaTeX references.
 - [ieee-writing-materials on skills.sh](https://www.skills.sh/bahayonghang/academic-writing-skills/ieee-writing-materials) informed the section-by-section editorial review.
 - [latex-paper-en on skills.sh](https://www.skills.sh/bahayonghang/academic-writing-skills/latex-paper-en) informed the targeted LaTeX, bibliography, and experiment checks.
 - [IEEE Editorial Style Manual](https://journals.ieeeauthorcenter.ieee.org/create-your-ieee-journal-article/create-the-text-of-your-article/ieee-editorial-style-manual/) provides the editorial conventions used here.
