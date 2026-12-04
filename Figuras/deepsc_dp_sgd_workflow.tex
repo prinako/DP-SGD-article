@@ -1,22 +1,23 @@
 % In the article preamble:
 % \usepackage{tikz}
 % \usetikzlibrary{arrows.meta}
+% Use the SBC caption family and size throughout. Bold marks headings.
 % Then \input{Figuras/deepsc_dp_sgd_workflow.tex} inside a centered figure.
 \begin{tikzpicture}[
   x=1cm,y=1cm,
-  every node/.style={font=\sffamily\footnotesize,text=black!86},
+  every node/.style={font=\sffamily\footnotesize\mdseries,text=black!86},
   workflow box/.style={
     draw=black!38,fill=black!3,rounded corners=2pt,
     align=center,inner xsep=2pt,inner ysep=4pt,line width=.55pt
   },
   forward/.style={workflow box,minimum height=1.50cm},
-  train/.style={workflow box,text width=2.44cm,minimum height=1.98cm},
+  train/.style={workflow box,text width=2.44cm,minimum height=2.11cm},
   frozen/.style={draw=black!48,fill=blue!4},
   receiver/.style={draw=blue!51!black,fill=cyan!8},
   privacy/.style={draw=orange!63!black,fill=orange!10},
   flow/.style={-{Stealth[length=2mm]},draw=black!65,line width=.65pt},
   feedback/.style={densely dashed,draw=blue!51!black,line width=.65pt},
-  heading/.style={anchor=west,inner sep=0,font=\sffamily\small\bfseries}
+  heading/.style={anchor=west,inner sep=0,font=\sffamily\footnotesize\bfseries}
 ]
   \node[heading] at (0,5.06) {(a) DeepSC forward path};
   \node[forward,text width=1.46cm] (source) at (.73,3.88)
@@ -41,19 +42,19 @@
   \node[heading] at (0,2.38) {(b) DP-SGD receiver fine-tuning};
   \node[train] (loss) at (1.29,1.03)
     {\textbf{Cross-entropy}\\[2pt]
-     {\scriptsize Logits and\\reference tokens}};
+     Logits and\\reference tokens};
   \node[train] (gradient) at (4.21,1.03)
     {\textbf{Gradients}\\[2pt]
-     {\scriptsize One gradient\\per sentence}};
+     One gradient\\per sentence};
   \node[train,privacy] (clip) at (7.13,1.03)
     {\textbf{Clip gradients}\\[2pt]
-     {\scriptsize Bound each $L_2$ norm\\by $C$}};
+     Bound each\\$L_2$ norm by $C$};
   \node[train,privacy] (noise) at (10.05,1.03)
     {\textbf{Add DP noise}\\[2pt]
-     {\scriptsize Clipped sum plus\\Gaussian noise}};
+     Clipped sum +\\Gaussian noise};
   \node[train,receiver] (update) at (12.97,1.03)
     {\textbf{SGD update}\\[2pt]
-     {\scriptsize Scale by expected\\batch size and update\\receiver weights}};
+     Scale by expected\\batch size. Update\\receiver weights};
 
   \draw[flow] (loss) -- (gradient);
   \draw[flow] (gradient) -- (clip);
@@ -62,7 +63,7 @@
   \draw[feedback,-{Stealth[length=2mm]}]
     (update.north) |- (9.78,2.84) -- (receiver.south);
 
-  \node[anchor=west,inner sep=0,font=\sffamily\scriptsize,text=black!70]
-    at (0,-.30)
-    {RDP accounting reports $(\varepsilon,\delta)$ for receiver fine-tuning with the initial assets held fixed.};
+  \node[anchor=west,inner sep=0,text=black!70]
+    at (0,-.38)
+    {RDP accounting reports $(\varepsilon,\delta)$ for receiver fine-tuning with fixed initial assets.};
 \end{tikzpicture}
