@@ -10,7 +10,7 @@
     draw=black!38,fill=black!3,rounded corners=2pt,
     align=center,inner xsep=2pt,inner ysep=4pt,line width=.55pt
   },
-  forward/.style={workflow box,minimum height=1.50cm},
+  forward/.style={workflow box,minimum height=2.12cm},
   train/.style={workflow box,text width=2.44cm,minimum height=2.11cm},
   frozen/.style={draw=black!48,fill=blue!4},
   receiver/.style={draw=blue!51!black,fill=cyan!8},
@@ -19,18 +19,18 @@
   feedback/.style={densely dashed,draw=blue!51!black,line width=.65pt},
   heading/.style={anchor=west,inner sep=0,font=\sffamily\footnotesize\bfseries}
 ]
-  \node[heading] at (0,5.06) {(a) DeepSC forward path};
-  \node[forward,text width=1.46cm] (source) at (.73,3.88)
+  \node[heading] at (0,5.34) {(a) DeepSC forward path};
+  \node[forward,text width=1.46cm] (source) at (.73,4.02)
     {\textbf{Input}\\sentence};
-  \node[forward,frozen,text width=3.10cm] (transmitter) at (3.62,3.88)
-    {\textbf{Frozen transmitter}\\[2pt]
+  \node[forward,frozen,text width=3.26cm] (transmitter) at (3.62,4.02)
+    {\textbf{Transmitter (frozen)}\\[2pt]
      Semantic encoder\\Channel encoder};
-  \node[forward,text width=1.44cm] (channel) at (6.58,3.88)
+  \node[forward,text width=1.44cm] (channel) at (6.58,4.02)
     {\textbf{Channel}\\[2pt] AWGN};
-  \node[forward,receiver,text width=3.29cm] (receiver) at (9.78,3.88)
+  \node[forward,receiver,text width=3.50cm] (receiver) at (9.78,4.02)
     {\textbf{Trainable receiver}\\[2pt]
-     Channel decoder\\Semantic decoder\\Vocabulary projection};
-  \node[forward,text width=1.36cm] (output) at (13.51,3.88)
+     Channel decoder\\Semantic decoder\\Vocab. projection};
+  \node[forward,text width=1.36cm] (output) at (13.51,4.02)
     {\textbf{Output}\\tokens};
 
   \draw[flow] (source) -- (transmitter);
@@ -42,10 +42,10 @@
   \node[heading] at (0,2.38) {(b) DP-SGD receiver fine-tuning};
   \node[train] (loss) at (1.29,1.03)
     {\textbf{Cross-entropy}\\[2pt]
-     Logits and\\reference tokens};
+     Logits and\\target tokens};
   \node[train] (gradient) at (4.21,1.03)
     {\textbf{Gradients}\\[2pt]
-     One gradient\\per sentence};
+     One per\\sentence};
   \node[train,privacy] (clip) at (7.13,1.03)
     {\textbf{Clip gradients}\\[2pt]
      Bound each\\$L_2$ norm by $C$};
@@ -54,7 +54,7 @@
      Clipped sum +\\Gaussian noise};
   \node[train,receiver] (update) at (12.97,1.03)
     {\textbf{SGD update}\\[2pt]
-     Scale by expected\\batch size. Update\\receiver weights};
+     Scale by\\expected\\batch size};
 
   \draw[flow] (loss) -- (gradient);
   \draw[flow] (gradient) -- (clip);
