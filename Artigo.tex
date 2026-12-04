@@ -7,6 +7,8 @@
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
 \usepackage{url}
 \graphicspath{{Figuras/}}
 
@@ -57,7 +59,8 @@ revise this draft: OpenAI Codex in ChatGPT and Google Gemini. Prompts:
 so the we can start it,'' ``the article need to be in en-us,''
 ``let adapat ieee skills from skills.sh for this article,''
 ``let check the article to follow the skills rules,'' and
-``review and align the LaTeX draft with the PPGCC SBC assignment rubric,'' and ``let do that'' in reference to incorporating the three-run figure and results.}
+``review and align the LaTeX draft with the PPGCC SBC assignment rubric,'' and ``let do that'' in reference to incorporating the three-run figure and results. The
+workflow diagram was prepared from the prompts ``can you make the daigram to show how the dp take place on the deepSC,'' ``in tikz,'' and ``update it in the article.''}
 
 DP-SGD limits the influence of each training record by clipping its
 gradient contribution and adding calibrated Gaussian noise during
@@ -158,6 +161,19 @@ random draws during training. The pilot uses a subset of 128
 sentences from its validation split. The initial receiver and
 tokenizer were developed using the v2 training data, which the
 fine-tuning subset reuses.
+
+Figure~\ref{fig:deepsc-dp-sgd} shows the DeepSC forward path and the
+DP-SGD update. During fine-tuning, the optimizer clips each sentence
+gradient, adds Gaussian noise to the sum, and updates the receiver.
+
+\begin{figure}[htbp]
+\centering
+\input{Figuras/deepsc_dp_sgd_workflow.tex}
+\caption{DeepSC forward path and DP-SGD receiver fine-tuning.
+The dashed arrow shows the update to the receiver weights.
+The transmitter remains frozen.}
+\label{fig:deepsc-dp-sgd}
+\end{figure}
 
 \subsection{Channel Model and Paired Evaluation}
 
