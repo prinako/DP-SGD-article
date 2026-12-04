@@ -59,9 +59,8 @@ so the we can start it,'' ``the article need to be in en-us,''
 ``let check the article to follow the skills rules,'' and
 ``review and align the LaTeX draft with the PPGCC SBC assignment rubric,'' and ``let do that'' in reference to incorporating the three-run figure and results.}
 
-Differentially private stochastic gradient descent (DP-SGD) mitigates
-record memorization by bounding the gradient contribution of each
-training example and injecting calibrated Gaussian noise during
+DP-SGD limits the influence of each training record by clipping its
+gradient contribution and adding calibrated Gaussian noise during
 optimization \cite{abadi2016deep}. However, unlike standard natural
 language processing tasks, a semantic receiver must also invert
 stochastic physical-layer channel corruption during inference. At each
@@ -140,10 +139,10 @@ and evaluating three receiver configurations:
 \begin{enumerate}
     \item \textbf{Initial Receiver ($\boldsymbol{\phi}_0$):} The
     unmodified baseline receiver prior to domain fine-tuning.
-    \item \textbf{Non-Private Fine-Tuned Receiver ($\boldsymbol{\phi}_{\text{SGD}}$):}
+    \item \textbf{SGD receiver ($\boldsymbol{\phi}_{\text{SGD}}$):}
     Fine-tuned using standard mini-batch SGD without gradient clipping
     or noise injection.
-    \item \textbf{Private Fine-Tuned Receiver ($\boldsymbol{\phi}_{\text{DP}}$):}
+    \item \textbf{DP-SGD receiver ($\boldsymbol{\phi}_{\text{DP}}$):}
     Fine-tuned using DP-SGD with per-sentence gradient clipping and
     Gaussian noise addition.
 \end{enumerate}
@@ -204,7 +203,7 @@ Trainable Modules & Channel Decoder, Semantic Decoder, Vocab Projection \\
 Frozen Modules & Semantic Encoder, Channel Encoder \\
 Channel Model & AWGN (unit mean symbol energy) \\
 Training / evaluation SNR & 8~dB / \{2, 4, 6, 8, 10, 14\}~dB \\
-Training / validation sentences & 128 / 64 \\
+Training and validation sizes & 128 / 64 sentences \\
 Training budget per arm & 1 epoch, 64 updates, learning rate 0.001 \\
 Training repeats / channel trials & 3 repeats / 2 matched trials per SNR \\
 Sampling Strategy & Poisson sampling (matched rate $q$ across arms) \\
