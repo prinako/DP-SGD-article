@@ -24,16 +24,17 @@ Federal University of Par\'a (UFPA) -- Bel\'em, PA, Brazil
 \maketitle
 
 \begin{abstract}
-This study examines whether differentially private stochastic
-gradient descent (DP-SGD) changes how well a DeepSC receiver
-reconstructs text across signal-to-noise ratios. The pilot protocol
-compares the initial receiver with two fine-tuned receivers, one
-trained using standard stochastic gradient descent (SGD) and one
-using DP-SGD. The three receivers share a frozen transmitter and
-decode the same noisy signals in each trial. The planned evaluation
-uses corpus chrF++ and cosine similarity between sentence embeddings.
-The privacy analysis concerns individual training sentences and
-depends on the provenance of the initial model and tokenizer.
+This study examines how differentially private stochastic gradient
+descent (DP-SGD) affects text reconstruction in DeepSC across
+signal-to-noise ratios (SNRs). We compare the initial receiver with
+receivers fine-tuned using standard stochastic gradient descent (SGD)
+and DP-SGD. All receivers use a frozen transmitter and decode matched
+additive white Gaussian noise realizations. Across three training runs
+evaluated on 64 validation sentences, DP-SGD had lower mean corpus
+chrF++ and sentence-embedding cosine similarity than SGD at all six
+evaluated SNRs. The mean chrF++ gap narrowed from 16.91 points at
+2~dB to 6.86 points at 14~dB. The privacy accounting covers receiver
+fine-tuning with the initial model and tokenizer held fixed.
 \end{abstract}
 
 \keywords{Semantic communication, differential privacy, DP-SGD, DeepSC.}
@@ -56,21 +57,18 @@ revise this draft: OpenAI Codex in ChatGPT and Google Gemini. Prompts:
 so the we can start it,'' ``the article need to be in en-us,''
 ``let adapat ieee skills from skills.sh for this article,''
 ``let check the article to follow the skills rules,'' and
-``review and align the LaTeX draft with the PPGCC SBC assignment rubric.''}
+``review and align the LaTeX draft with the PPGCC SBC assignment rubric,'' and ``let do that'' in reference to incorporating the three-run figure and results.}
 
-Differentially private stochastic gradient descent (DP-SGD) mitigates
-record memorization by bounding the gradient contribution of each
-training example and injecting calibrated Gaussian noise during
+DP-SGD limits the influence of each training record by clipping its
+gradient contribution and adding calibrated Gaussian noise during
 optimization \cite{abadi2016deep}. However, unlike standard natural
 language processing tasks, a semantic receiver must also invert
 stochastic physical-layer channel corruption during inference. At each
 signal-to-noise ratio (SNR), this study compares the text reconstruction
 quality of receivers fine-tuned with DP-SGD against those fine-tuned
 with standard stochastic gradient descent (SGD). Specifically, the
-investigation evaluates whether the utility penalty introduced by
-DP-SGD remains constant across channel conditions or interacts
-nonlinearly with physical-layer noise across low, moderate, and high
-SNR regimes.
+investigation evaluates how the observed reconstruction gap changes
+across channel conditions.
 
 \section{Brief Theoretical Background}
 
@@ -121,14 +119,13 @@ clipped in $L_2$ norm to a threshold $C > 0$:
 Calibrated isotropic Gaussian noise is then added to the sum of clipped
 gradients prior to the parameter update:
 \begin{equation}
-\tilde{\mathbf{g}}_t = \frac{1}{|B_t|} \left( \sum_{i \in B_t} \bar{\mathbf{g}}_t(i) + \mathcal{N}\!\left(\mathbf{0}, \sigma^2 C^2 \mathbf{I}\right) \right),
+\tilde{\mathbf{g}}_t = \frac{1}{Nq} \left( \sum_{i \in B_t} \bar{\mathbf{g}}_t(i) + \mathcal{N}\!\left(\mathbf{0}, \sigma^2 C^2 \mathbf{I}\right) \right),
 \end{equation}
-where $\sigma$ is the noise multiplier. R\'enyi differential privacy
+where $Nq$ is the expected batch size and $\sigma$ is the noise multiplier. R\'enyi differential privacy
 (RDP) tracks the cumulative privacy cost across $T$ Poisson-sampled
 steps and converts the composed bound into $(\varepsilon, \delta)$
-\cite{mironov2017rdp}. The privacy accounting in this study applies
-directly to the release of the fine-tuned receiver parameters
-$\boldsymbol{\phi}_T$.
+\cite{mironov2017rdp}. The accounting in this study covers the receiver updates
+with the initial assets held fixed.
 
 \section{Implementation Description}
 
@@ -142,32 +139,35 @@ and evaluating three receiver configurations:
 \begin{enumerate}
     \item \textbf{Initial Receiver ($\boldsymbol{\phi}_0$):} The
     unmodified baseline receiver prior to domain fine-tuning.
-    \item \textbf{Non-Private Fine-Tuned Receiver ($\boldsymbol{\phi}_{\text{SGD}}$):}
+    \item \textbf{SGD receiver ($\boldsymbol{\phi}_{\text{SGD}}$):}
     Fine-tuned using standard mini-batch SGD without gradient clipping
     or noise injection.
-    \item \textbf{Private Fine-Tuned Receiver ($\boldsymbol{\phi}_{\text{DP}}$):}
+    \item \textbf{DP-SGD receiver ($\boldsymbol{\phi}_{\text{DP}}$):}
     Fine-tuned using DP-SGD with per-sentence gradient clipping and
     Gaussian noise addition.
 \end{enumerate}
 
-Both fine-tuning runs start from identical initial receiver weights
-$\boldsymbol{\phi}_0$ and update the channel decoder, the semantic
-decoder, and the output vocabulary projection layer. To isolate the
-effect of privacy noise from sampling mechanics, both arms use
-identical Poisson sampling probabilities ($q$), token-averaged
-cross-entropy loss over nonpadding target positions, learning rates,
-and total optimization steps ($T$). The two training runs draw
-independent random seeds for batch sampling and noise generation.
+In each training repeat, both fine-tuning arms start from the same
+epoch-37 pecSC v2 receiver checkpoint and update the channel decoder,
+the semantic decoder, and the output vocabulary projection. Both use
+Poisson sampling with the same inclusion probability $q$, average
+cross-entropy over the nonpadding target tokens of each sentence, and
+share the learning rate and update budget. The arms use separate
+random draws during training. The pilot uses a subset of 128
+\texttt{2026-publication-v2} training sentences and evaluates on 64
+sentences from its validation split. The initial receiver and
+tokenizer were developed using the v2 training data, which the
+fine-tuning subset reuses.
 
 \subsection{Channel Model and Paired Evaluation}
 
 The pilot protocol uses an AWGN channel with a fixed training SNR of
-8~dB and evaluation SNRs of 2, 8, and 14~dB. Before noise injection,
+8~dB and evaluation SNRs of 2, 4, 6, 8, 10, and 14~dB. Before noise injection,
 the transmitter normalizes the nonpadding channel symbols of each
 sentence to unit mean energy ($P = 1$). At each evaluation SNR, a
 deterministic channel seed generates the exact realizations of
-$\mathbf{y}$ that all three receivers decode greedily, eliminating
-channel-realization variance from pairwise comparisons. Prior to
+$\mathbf{y}$ that all three receivers decode greedily, so the receivers in a paired
+comparison see the same channel noise. Prior to
 training, the data loader verifies zero overlap of encoded sentences
 between the training and evaluation splits.
 
@@ -183,20 +183,18 @@ Reconstruction quality is evaluated using two complementary metrics:
     capturing semantic preservation even under lexical substitution.
 \end{itemize}
 
-At each SNR, the evaluation reports the mean score for each receiver
-and the mean paired difference $\Delta_{\text{DP}-\text{SGD}}$ computed
-over identical channel trials. With a single training run per arm in
-the pilot phase, dispersion across trials reflects physical channel
-noise for fixed receiver weights; estimating optimization variance
-requires replicated training runs across independent random seeds.
-Table~\ref{tab:protocol} summarizes the experimental configuration
-tracked in the repository artifacts.
+At each SNR, we average receiver scores over two matched channel
+trials (seeds 42 and 43) within each training run. We then give each of
+the three training runs equal weight. The paired difference
+$\Delta_{\text{DP}-\text{SGD}}$ is computed within each run before
+averaging across runs. Table~\ref{tab:protocol} summarizes the pilot
+configuration.
 
 \begin{table}[ht]
 \centering
 \caption{Summary of the pilot experimental protocol and configuration parameters.}
 \label{tab:protocol}
-\begin{tabular}{ll}
+\begin{tabular}{@{}p{0.33\linewidth}p{0.62\linewidth}@{}}
 \toprule
 \textbf{Parameter / Component} & \textbf{Pilot Specification} \\
 \midrule
@@ -204,7 +202,10 @@ Base Architecture & DeepSC (\texttt{pecSC} commit \texttt{bb99df8}) \\
 Trainable Modules & Channel Decoder, Semantic Decoder, Vocab Projection \\
 Frozen Modules & Semantic Encoder, Channel Encoder \\
 Channel Model & AWGN (unit mean symbol energy) \\
-Training / Evaluation SNR & 8~dB / \{2, 8, 14\}~dB \\
+Training / evaluation SNR & 8~dB / \{2, 4, 6, 8, 10, 14\}~dB \\
+Training and validation sizes & 128 / 64 sentences \\
+Training budget per arm & 1 epoch, 64 updates, learning rate 0.001 \\
+Training repeats / channel trials & 3 repeats / 2 matched trials per SNR \\
 Sampling Strategy & Poisson sampling (matched rate $q$ across arms) \\
 DP Mechanism & Opacus per-sentence clipping ($C$) + Gaussian noise ($\sigma$) \\
 Privacy Accountant & R\'enyi Differential Privacy (RDP) $\rightarrow (\varepsilon, \delta)$ \\
@@ -219,10 +220,10 @@ The implementation uses Opacus \cite{yousefpour2021opacus} to clip each
 sentence gradient to a fixed $L_2$ norm bound $C$ and add Gaussian
 noise scaled by $\sigma C$ to the mini-batch aggregate. The R\'enyi
 privacy accountant tracks cumulative privacy loss across updates and
-reports $(\varepsilon, \delta)$. Under the replace-one adjacency
-relation, adding or removing a single sensitive sentence modifies one
-slot in a public roster of $N$ training slots, with fixed slot count
-and Poisson sampling schedule.
+reports $(\varepsilon, \delta)$. Under add/remove adjacency, one
+sentence occupies an otherwise empty slot in a fixed public roster of
+training slots. The slot count and the Poisson sampling schedule are
+held fixed.
 
 The formal $(\varepsilon, \delta)$ guarantee for the released receiver
 $\boldsymbol{\phi}_{\text{DP}}$ assumes that the frozen transmitter,
@@ -235,18 +236,65 @@ additional privacy accounting.
 
 \section{Obtained Results}
 
-\textit{Pilot measurements are pending.}
+Figure~\ref{fig:receiver-quality} shows reconstruction quality across
+the six evaluation SNRs. The initial receiver and standard SGD
+produced similar curves. DP-SGD had lower mean chrF++ and embedding
+cosine similarity than SGD at every SNR. The mean chrF++ gap narrowed
+from 16.91 points at 2~dB to 6.86 points at 14~dB. Over the same range,
+the mean cosine similarity gap narrowed from 0.135 to 0.051.
+Table~\ref{tab:paired-gaps} gives the paired differences at each SNR.
 
-% Record the data splits and the provenance and hashes of the initial assets.
-% Use run.json for the actual training settings and privacy budget.
-% Use metrics.json for the chrF++ signature and embedding model revision.
-% Use summary.csv for the per-SNR means and paired differences.
-% Use trials.csv to describe variation across matched channel realizations.
-% Replicate training to estimate variation across independent training runs.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{receiver_quality_vs_snr.pdf}
+\caption{Receiver reconstruction quality across six AWGN evaluation
+SNRs. Markers show the means of three training runs, each averaged
+over two matched channel trials on the same 64 validation sentences.
+Whiskers span the minimum and maximum training-run means.}
+\label{fig:receiver-quality}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Mean paired differences (DP-SGD minus SGD) across three
+training runs. Negative values indicate lower scores for DP-SGD.}
+\label{tab:paired-gaps}
+\begin{tabular}{@{}rrr@{}}
+\toprule
+SNR (dB) & chrF++ (points) & Embedding cosine similarity \\
+\midrule
+ 2 & $-16.91$ & $-0.135$ \\
+ 4 & $-14.27$ & $-0.111$ \\
+ 6 & $-11.80$ & $-0.081$ \\
+ 8 &  $-8.87$ & $-0.063$ \\
+10 &  $-7.76$ & $-0.057$ \\
+14 &  $-6.86$ & $-0.051$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At 2~dB, the run-level chrF++ differences ranged from $-17.83$ to
+$-15.30$ points. At 14~dB, they ranged from $-7.10$ to $-6.64$
+points. These ranges describe the observed training repeats on
+the validation set.
+
+The recorded pilot configuration used $C=1$, $\sigma=1$, and
+$q=0.015625$. Its RDP accountant reported
+$\varepsilon=0.529$ at $\delta=0.00481$ for 64 fine-tuning updates
+with secure randomness disabled. These values account for the
+fine-tuning updates with the initial assets held fixed. The teacher
+and tokenizer were developed using the training split from which
+the fine-tuning sentences were sampled.
 
 \section{Conclusion}
 
-\textit{To be completed after the pilot measurements are analyzed.}
+In this DeepSC validation pilot, the reconstruction gap between SGD
+and DP-SGD was largest at the lowest evaluated SNR and narrowed as
+SNR increased. The pattern appeared in both corpus chrF++ and
+embedding cosine similarity. The experiment used one learning rate,
+one clipping and noise configuration, and 64 validation sentences.
+The reported privacy budget concerns receiver fine-tuning under the
+fixed-asset assumption.
 
 \bibliographystyle{sbc}
 \bibliography{Referencias/referencias}

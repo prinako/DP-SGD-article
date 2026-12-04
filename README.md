@@ -18,20 +18,17 @@ With TeX Live and latexmk installed, run this from the repository root:
 
 The PDF is written to **build/Artigo.pdf**.
 
-## Incorporate the pilot results
+## Reproduce the pilot figure
 
-1. Record the experiment commit, data splits, and provenance of the
-   transmitter, initial receiver, and tokenizer. The draft describes
-   the protocol at [commit 46ee588](https://github.com/prinako/DP-SGD/tree/46ee5888d06f10f20b7c2cf4b95790ced7f73932).
-2. Use **run.json** to report the training settings and achieved privacy
-   budget. Use **metrics.json** to report the chrF++ signature and the
-   embedding model revision.
-3. Use **summary.csv** for the means and paired DP-SGD minus SGD
-   differences at each SNR. Use **trials.csv** to describe variation
-   across channel trials. Estimating variation across training runs
-   requires independent training repeats.
-4. Add the observed results to the abstract, results, and conclusion.
-   The course brief requires an English abstract, SBC formatting,
-   and at least six pages for the individual PPGCC submission.
-   Cite the software and describe the customizations. Record any
-   additional generative AI tools and prompts in the manuscript footnote.
+The [three-run plotting notebook](https://github.com/prinako/DP-SGD/blob/70a2dc8d94ca03ed41fc177a4a17defc6f67e452/dp_sgd_article_plots.ipynb)
+records the aggregate results and the input CSV paths. The manuscript
+includes the vector figure exported by that revision. The experiment
+implementation cited in the manuscript is pinned separately at
+[commit 46ee588](https://github.com/prinako/DP-SGD/tree/46ee5888d06f10f20b7c2cf4b95790ced7f73932).
+
+Use `run.json` for training settings and privacy accounting,
+`metrics.json` for metric settings, and `trials.csv` and `summary.csv`
+to audit the plotted results. The individual PPGCC submission requires
+an English abstract, SBC formatting, and at least six pages. Cite the
+software, describe the customizations, and record additional generative
+AI tools and prompts in the manuscript footnote.
